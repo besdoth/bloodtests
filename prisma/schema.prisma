@@ -1,0 +1,75 @@
+// Blood Test Results Dashboard — data model
+// Roles, sex and period are stored as String (with app-level validation) to
+// avoid SQLite native-enum friction and keep the schema identical for Postgres.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         String   @default("CLIENT") // ADMIN | CLIENT
+  client       Client?
+  createdAt    DateTime @default(now())
+}
+
+model Client {
+  id        String     @id @default(cuid())
+  userId    String     @unique
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName  String
+  dob       DateTime
+  sex       String // MALE | FEMALE | OTHER
+  testDates TestDate[]
+  createdAt DateTime   @default(now())
+}
+
+// One blood draw on a given date. Biological age is provided directly by the lab.
+model TestDate {
+  id            String    @id @default(cuid())
+  clientId      String
+  client        Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  collectedAt   DateTime // the draw date — drives chart x-axis & period grouping
+  period        String    @default("QUARTERLY") // QUARTERLY | SEMIANNUAL | ANNUAL
+  biologicalAge Float? // lab-reported biological age, in years
+  notes         String?
+  readings      Reading[]
+  createdAt     DateTime  @default(now())
+
+  @@index([clientId, collectedAt])
+}
+
+// Catalog of biomarkers (name, unit, default reference range).
+model Biomarker {
+  id          String    @id @default(cuid())
+  key         String    @unique // stable code, e.g. "glucose"
+  displayName String
+  unit        String
+  category    String    @default("General")
+  refLow      Float?
+  refHigh     Float?
+  sortOrder   Int       @default(0)
+  readings    Reading[]
+}
+
+// A single measured value within one blood draw.
+model Reading {
+  id          String    @id @default(cuid())
+  testDateId  String
+  testDate    TestDate  @relation(fields: [testDateId], references: [id], onDelete: Cascade)
+  biomarkerId String
+  biomarker   Biomarker @relation(fields: [biomarkerId], references: [id])
+  value       Float
+  refLow      Float? // optional per-reading override of the catalog range
+  refHigh     Float?
+
+  @@unique([testDateId, biomarkerId])
+  @@index([biomarkerId])
+}
