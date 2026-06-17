@@ -24,25 +24,50 @@ const DRAWS: { date: string; biologicalAge: number }[] = [
 // [start, end] values, linearly interpolated across the draws so the trend
 // charts tell a clear "health improving" story (several markers move into range).
 const TRENDS: Record<string, [number, number]> = {
+  // Complete Blood Count
+  wbc: [6.9, 6.2],
+  rbc: [4.9, 5.0],
+  hemoglobin: [14.8, 15.2],
+  hematocrit: [44, 46],
+  mcv: [89, 88],
+  mch: [29.5, 29.8],
+  mchc: [33.5, 34.0],
+  rdw: [13.8, 12.9],
+  platelets: [250, 265],
+  mpv: [9.0, 9.2],
+  // WBC Differential %
+  neutrophil_pct: [55, 52],
+  lymphocyte_pct: [30, 34],
+  monocyte_pct: [7, 6],
+  eosinophil_pct: [3, 2],
+  basophil_pct: [1, 1],
+  // WBC Differential (Absolute)
+  neutrophil_abs: [3.8, 3.4],
+  lymphocyte_abs: [2.1, 2.3],
+  monocyte_abs: [0.5, 0.45],
+  eosinophil_abs: [0.2, 0.15],
+  basophil_abs: [0.05, 0.05],
+  // Metabolic
   glucose: [96, 88],
   hba1c: [5.5, 5.1],
   insulin: [12, 7],
+  // Lipids
   cholesterol_total: [205, 185],
   hdl: [48, 62],
   ldl: [118, 92],
   triglycerides: [140, 95],
+  // Inflammation
   crp: [3.4, 0.8],
-  wbc: [6.5, 5.8],
-  hemoglobin: [13.2, 13.6],
-  mcv: [89, 88],
-  rdw: [13.8, 12.9],
-  lymphocyte_pct: [28, 34],
+  // Liver
   alt: [30, 22],
   ast: [26, 21],
   alp: [78, 72],
   albumin: [4.3, 4.6],
+  // Kidney
   creatinine: [0.9, 0.85],
+  // Thyroid
   tsh: [2.4, 2.0],
+  // Vitamins
   vitamin_d: [24, 46],
 };
 
